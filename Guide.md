@@ -1,83 +1,111 @@
-#### Prerequisites
+## Prerequisites
 1. A recent chrome browser
 2. Knowledge of HTML, CSS, JavaScript, and Chrome DevTools
 
-#### Workshop aims:
+## Workshop aims:
 1. Create and add a web app *manifest*.
 2. Provide a simple offline experience.
 3. Provide a full offline experience.
 4. Make your app installable. 
 
-#### Workshop
+## Workshop Part 1: Setup Playground and Play !
+<!-- *Not so cheem ah ;)* -->
 
-Link to the codebase (Github Repository):
-https://github.com/googlecodelabs/your-first-pwapp.git
+#### 1. Get a key for Dark Sky API
+Visit: [Dark Sky API](https://darksky.net/dev)
+- This is the source of the weather data (Dark Sky)
+- You **need to sign up first** to get your free API Key
+  - Just click **"Try for Free"** and then sign up.
+  - Click on the link you receive on email to complete verification.
+  - Log in and generate your API key.
+    - Copy and paste this somewhere or just keep this page open.
 
-##### Get a key for Dark Sky API
-    This is the source of the weather data (Dark Sky)
+![Dark Sky Dashboard](./assets/dark-sky-api.png)
 
-- To test your API Key is working fine and, you are able to fetch data using this key
-Replace DARKSKY_API_KEY with the API key you obtain and visit the url
-URL: https://api.darksky.net/forecast/DARKSKY_API_KEY/40.7720232,-73.9732319
+<!-- Replace DARKSKY_API_KEY with the API key you obtain and visit the url
+`URL: https://api.darksky.net/forecast/DARKSKY_API_KEY/40.7720232,-73.9732319` -->
 
-##### Get the code from Github repository
-- Either set up local environment (**Recommended, if** you want to play with different settings and platforms)
-- Use glitch (app collaboration platform on the web) for quick environment setup and preview within the browser itself.
+#### 2. Get the code from Github repository
 
-**Local environment setup is preferred, so steps for this are below**
-- Download the source code from (Link is available in codelab also):
-https://github.com/googlecodelabs/your-first-pwapp/archive/master.zip
-- Navigate to the folder of the project
-- Run npm install to install the dependencies.
-- Edit *server.js* and enter your DarkSky API key in the required line of code
-- Run **node server.js** to start the server on Port 8000
+**NOTE: Ignore this step if you already cloned the repository from Github**
+
+- (**Recommended:**) Set up local environment (you can play with different settings and platforms)
+- [Download source code as zip file for Codelab](https://github.com/googlecodelabs/your-first-pwapp/archive/master.zip) Note: Link is available in the codelab also:
+- (**Can try later**) Use **Glitch**
+  - Collaborative platform for app development on the web
+  - Offers quick and easy setup and preview while you code.
+
+#### 3. Steps for local environment setup.
+**NOTE: You cant proceed if you dont have Nodejs installed.**
+- Navigate to the folder of this project (my-first-pwapp)
+- Run `npm install` to install the dependencies.
+- Open the file `server.js` and enter your DarkSky API key in the required line of code
+  - `const API_KEY = <your API Key>`
+  - Hint: Search for the word: API_KEY 
+- Run `node server.js` to start the server on Port 8000 (port is set in code)
 - Open Google chrome and visit the URL: http://localhost:8000/
 - Play around with the web app
 
-**Things to try out**:
+#### Alternative - If using glitch (can try but not recommended)
+**NOTE: Please ignore this if you have decided to do local setup above.**
+
+  - Goto https://glitch.com, create account Click on New Project and select
+  *Clone from Git Repo*. Enter the Github URL (link to codebase) here
+  - Once the project has loaded, go to the **.env** file and update it with the DarkSky API key
+  - Click Show Live to see the PWA in action
+
+#### 4. Things to try out now:
 - Add a new city
 - Delete a city
-- Refresh the page (refresh button provided)
-- See how it works on the desktop browser full window vs resize the browser window to minimum width and suitable height (mimic a mobile app screen)
+- See how it works on a small screen (to mimic a mobile app screen)
+  - Resize the browser window to **minimum width** and a **suitable height** 
 - What happens when you go offline
-- Open Chrome DevTools (right click on web page and click inspect), go to the *network* tab and see how it shows up on reloading, and adding / deleting cities
-change the throttle to *Slow 3G* and do the above, see how it behaves
-- Add a delay to the forecast server by changing the value of <FORECAST_DELAY> in *server.js*
+  - Switch off internet and reload the page.
+- **Open Chrome DevTools** (right click on web page and click inspect)
+  - Go to the **network** tab and observe this panel as you: 
+    - Reload the page
+    - Add a new city
+    - Delete an existing city
+  - Change the **throttle** to *Slow 3G* and do the above steps
+    - Observe how the web app behaves
+- OPTIONAL: Add a delay to the forecast server
+  - By changing the value of <FORECAST_DELAY> in *server.js*
 
-**Alternative - If using glitch (can try but not recommended)**
-- Goto https://glitch.com, create account Click on New Project and select
-*Clone from Git Repo*. Enter the Github URL (link to codebase) here
-- Once the project has loaded, go to the **.env** file and update it with the DarkSky API key
-- Click Show Live to see the PWA in action
+#### 5. Audit with Lighthouse
+- Lighthouse is an easy to use tool to help improve the quality of your sites and pages.
+- It allows you to run Audits for aspects such as:
+  - Performance
+  - Accessibility
+  - Progressive Web Apps
+  - SEO
+- Each Audit has a reference doc explaining why the audit is important as well as how to fix it.
+- View the audit reports and focus on the audit for PWA
+- We will fix the issues highlighted by the PWA audit report
 
-##### Audit with Lighthouse
-Lighthouse is an easy to use tool to help improve the quality of your sites and pages.
-It has Audits for 
-- Performance
-- Accessibility
-- Progressive Web Apps
-- SEO
-- etc
-Each Audit has a reference doc explaining why the audit is important as well as how to fix it.
 
-View the audit reports and focus on the audit for PWA
-We will fix the issues highlighted by the PWA audit report
+## Workshop Part 2: Start adding code !
+<!-- *No more play play ah ;)* -->
+**Hit CTRL / CMD + C to stop serving the app.**
+  - Need to re-start as a new file is being added.
 
-3. Create a web app manifest
+#### 1. Add a web app manifest
 - This will take care of the following points highlighted by Audit report
-    - web app manifest does not meet the installability requirements
-    - is not configured for a custom spash screen
-    - does not set an address-bar theme colour
-
-- The web app manifest is a JSON file that gives the developer control on how the app appears to the user. This gives the web app additional features like:
-    - Tell the browser you want the app to open in a standalone window (**display**)
-    - Define what page is opened when the app is first launched (**start_url**)
+    - *Web app manifest does not meet the installability requirements*
+    - *Is not configured for a custom splash screen*
+    - *Does not set an address-bar theme colour*
+- The web app manifest is a JSON file
+- Gives developer control on how the app appears to the user.
+- This gives the web app additional features like:
+    - Browser should open the app in a standalone window (**display**)
+    - Define the landing page (**start_url**)
+      - Choose which page shows up when app is first opened.
     - Define how app looks like in the dock or app launcher (**short_name**, **icons**)
-    - Create a spash screen (**name**, **icons**, **colours**)
+    - Create a splash screen (**name**, **icons**, **colours**)
     - Tell the browser to open window in landscape or potrait mode (**orientation**)
 
-- create a file manifest.json inside the public directory of the project
-Copy paste the below code.
+- TODO: Create a file **manifest.json** inside the public directory of the project.
+
+Copy paste the below code to manifest.json.
 ```
 {
   "name": "Weather",
@@ -113,23 +141,29 @@ Copy paste the below code.
   "theme_color": "#2F3BA2"
 }
 ```
-- Note: The manifest supports an array of icons for different screen sizes
 
-- Note: To be installable, Chrome requires that you provide at least a 192x192px icon and a 512x512px icon. But you can also provide other sizes. Chrome uses the icon closest to 48dp, for example, 96px on a 2x device or 144px for a 3x device.
+Notes:
+  - The manifest supports an array of icons for different screen sizes
+  - To be installable, Chrome requires that you provide at least a 192x192px icon and a 512x512px icon. But you can also provide other sizes. Chrome uses the icon closest to 48dp, for example, 96px on a 2x device or 144px for a 3x device.
 
-4. Link the created web app manifest
-- Tell the browser about the manifest file by adding a link tag in each page of the app
-Add the following line to the <*head*> element in your **index.html** file
+- TODO: Link the web app manifest in your app
 
+  - Tell the browser about the manifest file by adding a link tag in each page of the app
+  - Add the following line to the <*head*> element in your **index.html** file
 ```
 <!-- Add link: rel manifest-->
 <link rel="manifest" href="/manifest.json">
 ```
 
-Tip:
-Chrome DevTools provides a quick, easy way to check your manifest.json file. Open up the Manifest pane on the Application panel. If you've added the manifest information correctly, you'll be able to see it parsed and displayed in a human-friendly format on this pane.
+ - Tip: Try this
+  - Chrome DevTools provides a quick, easy way to check your manifest.json file.
+  - Open up the *Manifest* pane on the Application panel.
 
-5. Add meta tags and touch icon for iOS as Safari does not yet support manifest.
+    If you've added the manifest information correctly, you'll be able to see it parsed and displayed in a human-friendly format on this pane.
+
+#### 2. Add meta tags and touch icon for iOS
+  - Safari does not yet support manifest file. This passes the required info.
+  - TODO: Copy paste the below code into **index.html** inside the `<head>` element
 
 ```
 <!-- Add iOS meta tags and icons -->
@@ -139,31 +173,39 @@ Chrome DevTools provides a quick, easy way to check your manifest.json file. Ope
 <link rel="apple-touch-icon" href="/images/icons/icon-152x152.png">
 ```
 
-6. Set the meta description
+#### 3. Set the meta description
 
-- The Audit report (SEO section) pointed out that: *Document does not have a meta description*
+- The Audit report (SEO section) pointed out that: 
 
-- Descriptions can be displayed in Google's search results. High quality unique descriptions can make your results more relevant to search users and can increase your search traffic. 
+  *Document does not have a meta description*
 
-- Add the following meta tag to the head of your document
+- Descriptions can be displayed in Google's search results. 
+
+  High quality unique descriptions can make your results more relevant to search users and can increase your search traffic. 
+
+- TODO: Add the following meta tag inside the `<head>` element of  **index.html**
 ```
 <!-- Add meta description here -->
 <meta name="description" content="A sample weather app">
 ```
 
-7. Set the address bar theme colour
-- Audit report pointed out that *Does not set an address bar theme colour*. 
-- For an immersive user experience it is recommended to set theme of your address bar to match the colours of your brand
+#### 4. Set the address bar theme colour
+- Audit report pointed out that: 
 
-- To set the theme colour for  mobile, Add the following meta tag to the head of your document
+  *Does not set an address bar theme colour*. 
+- For an immersive user experience it is recommended to set theme of your address bar to match the colours of your brand.
+
+- TODO: Add the following meta tag to the head of your document
 ```
 <!-- Add meta theme colour-->
 <meta name="theme-colour" content="#2F3BA2" />
 ```
+  This also sets the theme colour for mobile platforms.
 
-Now that all these fixes (for various issues reported in the Audit), verify that these are indeed no longer issues by running the Audit again:
-Rerun the web app, reload the browser page and rerun the Audit. Confirm that the issues pointed out are no longer an issue.
-The following will be the status (most likely)
+#### 5. Re-Run the Audit again
+- TODO: Launch the web app, Refresh the browser page and rerun the Audit. 
+- Confirm that the issues pointed before are resolved (Audits pass)
+- The following will be the status (most likely)
 ```
 SEO Audit
 ✅ PASSED: Document has a meta description.
@@ -177,32 +219,39 @@ Progressive Web App Audit
 ✅ PASSED: Sets an address-bar theme color.
 ```
 
-8. Provide a basic offline experience with a service worker
-- Must not show that app is offline, rather some basic behaviour which may range from
+#### 6. Provide a basic offline experience with a Service Worker
+*It's a big step, brace yourselves :)*
+- The goal is to show something meaningful or customized when the app is offline.
     - A simple (custom) offline page
-    - read only experience with previously cached data
-    - fully functional offline experience that syncs when the network connection is restored.
+    - Read only experience with previously cached data
+    - Fully functional offline experience that syncs when the network connection is restored
 
-- For this we will create a service worker
 - **Warning**: Service worker functionality is only available on pages that are accessed via HTTPS (http://localhost and equivalents will also work to facilitate testing).
 
-Add an offline page to the app
-If the user tries to load the app while offline, it will show a custom page instead of the browser default offline page (Chrome dinosaur)
+- TODO: Add an offline page to the app
+  - One is created for you. Take a look at **offline.html** inside public directory.
+    - *Do you love Pandas*?
+    - To try later: You can add a base 64 encoded string representation of your own image in here 
+      - Replace the **src** attribute of the `<img>` element in this file.
 
-The following audits will be passed by doing this
-- current page does not respond with a 200 when offline
-- **start_url** does not respond with a 200 when offline
-- Does not register a service worker that controls page and **start_url**
+- Result: If the user tries to load the app while offline, it will show a custom page instead of the browser default offline page (Chrome dinosaur)
 
-    Note: In the next section, we'll replace our custom offline page with a full offline experience. This will improve the offline experience, but more importantly, it'll significantly improve our performance, because most of our assets (HTML, CSS and JavaScript) will be stored and served locally, eliminating the network as a potential bottleneck.
+- The following audits will be passed by doing this
+  - *current page does not respond with a 200 when offline*
+  - ***start_url** does not respond with a 200 when offline*
+  - *Does not register a service worker that controls page and **start_url***
 
-    Note:
-    Features provided via service workers (considered a progressive enhancement) should be added only if they are supported by the browser. Example: With service workers you can cache the app shell and data so that it is available even when the network isn't. 
-    When service workers are not supported, the offline code is not called, and the user gets a basic experience.
-    Using feature detection to provide progressive enhancement 
+  In the next section, we'll replace our custom offline page with a functional offline experience. 
+  Not only this improves the user experience, it'll also significantly improve our app performance because most of our assets (HTML, CSS and JavaScript) will be stored and served locally, eliminating the network as a potential bottleneck.
 
-- Register the service worker by adding the following to public/index.html
+  Features provided via Service Workers (considered a progressive enhancement) should be added only if they are supported by the browser.
+  For example: With service workers you can cache the app shell and data so that it is available even when the network isn't. 
+  When service workers are not supported, the offline code is not called, and the user gets a basic experience.
+
+- TODO: Register the service worker by adding the following script to your **index.html** file
 ```
+<!-- Register the Service Worker-->
+<script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('service-worker.js').then((reg) => {
@@ -210,31 +259,36 @@ if ('serviceWorker' in navigator) {
         });
     });
 }
+</script>
 ```
-
 This code checks to see if the service worker API is available. If it is, the service worker at **/service-worker.js** is registered once the page is loaded.
 
-The **scope** of service worker controls which files the service worker controls, i.e. from which path it will intercept requests. The default **scope** is the location of the service worker file and extends to all directories below.
-NOTE: The service worker is placed in the root directory (so it will be able to control requests from all web pages in this domain)
+The **scope** of service worker controls which files the service worker controls, i.e. from which path it will intercept requests.
+The default **scope** is the directory path  of the service worker file and extends to all directories below.
 
-- Precache offline page 
-Tell the service worker what to cache (an offline page)
-Create a simple offline page **public/offline.html**
-This page will be displayed when the device is offline.
+The service worker is placed in the root directory (so it will be able to control requests from all web pages in this domain)
 
-In *public/service-worker.js* add the path to offline page (*/offline.html*) in the **FILES_TO_CACHE** array. Note both service-worker.js and offline.html are inside the *public* directory
+- We will now precache the offline page 
+  - Tell the service worker what to cache (an offline page)
+  - Create a simple offline page **offline.html** in public directory (Already done)
+  - This page will be displayed when the device is offline.
 
+- TODO: In *public/service-worker.js* file, add the path to offline page (*/offline.html*) in the **FILES_TO_CACHE** array. 
 ```
 const FILES_TO_CACHE = [
     '/offline.html',
 ];
 ```
 
-Update the **install** event to tell service worker to pre cache the offline page.
+  Note both files service-worker.js and offline.html are inside the same *public* directory
+
+- Update the `install` event in **service-worker.js** to pre-cache the offline page.
+  - From the following code snippet, below the //TODO, add it to the file.
+
 ```
 self.addEventListener('install', (evt) => {
   console.log('[ServiceWorker] Install');
-  // CODELAB: Precache static resources here.
+  // TODO: Precache static resources here.
   evt.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[ServiceWorker] Pre-caching offline page');
@@ -244,21 +298,29 @@ self.addEventListener('install', (evt) => {
   self.skipWaiting();
 });
 ```
+
 Notes:
-The install event opens the cache with **cache.open()** and provides a cache name
-Providing a name helps version files and separate data from cached files so that we can update one without affecting other.
+  The install event opens the cache with **cache.open()** and provides a cache name
+  Providing a name helps version files and separate data from cached files so that we can update one without affecting other.
 
-Once cache is open, cache.addAll() is called, which takes a list of URLs, fetches them from the server and adds the response to the cache.
-If any individual request fails during cache.addAll() it will reject caching anything.
-Therefore if the install step succeeds, the cache will be consistent, otherwise if it fails for any reason, it will automatically try again the next time service worker starts up.
+  Once cache is open, cache.addAll() is called, which takes a list of URLs, fetches them from the server and adds the response to the cache.
 
-- Open DevTools and Go to Application Tab and click on Service Workers section (left)
-There was no service worker before, but now there is. Reload the page and the service worker should be shown
-The status shows a number, which is unique to every run. Anytime service worker updated the number in status will change. 
+  If any individual request fails during cache.addAll() it will reject caching anything.
+  Therefore if the install step succeeds, the cache will be consistent, otherwise if it fails for any reason, it will automatically try again the next time service worker starts up.
 
-9. Clean up old offline pages. 
-- Use the **activate** event to clean up any old data in our cache. This ensures that the service worker updates the cache whenever any of the app shell files change.
-In order for this to work, the CACHE_NAME variable (at top of service-worker.js) needs to be incremented 
+- Open DevTools, Go to the **Application** Tab and click on section **Service Workers** (left)
+- Reload the page and the Service Worker will get activated and displayed here.
+
+  The **status** shows a number, which is unique to every run. Anytime service worker is updated, the number in status will change. 
+
+# TODO TODAY: CONTINUE HERE 
+
+- Clean up old offline pages.
+
+  - Use the **activate** event to clean up any old data in our cache.
+  - This ensures that the service worker updates the cache whenever any of the app shell files change. (important)
+  - In order for this to work, the version number in the value of `CACHE_NAME` variable (at top of *service-worker.js*) needs to be incremented. 
+  `const CACHE_NAME = 'static-cache-v2';  // Updated from v1 to v2`
 
 - Add the following code to the **activate** event in *service-worker.js* file
 ```
@@ -744,6 +806,8 @@ Right click (alt-click) on the Weather PWA.
 Click Remove from Chrome...
 You can also open the installed PWA, click the the dot menu in the upper right corner, and choose Uninstall Weather PWA…
 
+**Link to the original codebase (Github Repository):**
+![Codelab: Your first PWA](https://github.com/googlecodelabs/your-first-pwapp.git)
 
 ##### More reading
 
