@@ -230,7 +230,7 @@ Progressive Web App Audit
 
 - TODO: Add an offline page to the app
   - One is created for you. Take a look at **offline.html** inside public directory.
-    - *Do you love Pandas*?
+  - There is a surprise sitting in there, which we will open later :) Hint: Panda
     - To try later: You can add a base 64 encoded string representation of your own image in here 
       - Replace the **src** attribute of the `<img>` element in this file.
 
@@ -313,18 +313,18 @@ Notes:
 
   The **status** shows a number, which is unique to every run. Anytime service worker is updated, the number in status will change. 
 
-# TODO TODAY: CONTINUE HERE 
-
 - Clean up old offline pages.
-
   - Use the **activate** event to clean up any old data in our cache.
   - This ensures that the service worker updates the cache whenever any of the app shell files change. (important)
   - In order for this to work, the version number in the value of `CACHE_NAME` variable (at top of *service-worker.js*) needs to be incremented. 
   `const CACHE_NAME = 'static-cache-v2';  // Updated from v1 to v2`
 
-- Add the following code to the **activate** event in *service-worker.js* file
+- From the following code snippet, copy the code below //TODO and add it to the same place *service-worker.js* file
 ```
-evt.waitUntil(
+self.addEventListener('activate', (evt) => {
+  console.log('[ServiceWorker] activate');
+  // TODO: Remove previous cached data from disk.
+  evt.waitUntil(
     caches.keys().then((keyList) => {
         return Promise.all(keyList.map((key) => {
             if (key !== CACHE_NAME) {
@@ -333,24 +333,31 @@ evt.waitUntil(
             }
         }));
     })
-);
+  );
+  self.clients.claim();
+});
 
 ```
-    Note:
-    The updated service worker takes control immediately because our install event finishes with self.skipWaiting(), and the activate event finishes with self.clients.claim(). Without those, the old service worker would continue to control the page as long as there is a tab open to the page.
+  Note:
+  The updated service worker takes control immediately because our **install** event finishes with `self.skipWaiting()`, and the **activate** event finishes with `self.clients.claim()`.
+  Without those, the old service worker would continue to control the page as long as there is a tab open to the page.
 
-10. Handle failed network events
+- Handle failed network events.
 
-Now we will handle fetch events, and use a *network, falling back to cache* strategy from the offline cookbook (references in last section)
+  Now we will handle fetch events, and use a *network, falling back to cache* strategy from the offline cookbook. (Reference provided in last section of this guide.)
 
 ![network falling back to cache](./assets/offline_network_fallback_cache.png "Cache strategy: Network falling back to cache")
 
 This strategy entails:
-The service worker will first try to fetch the resource from the network, if that fails, it will return the offline page from cache.
 
-- Add the following to service-worker.js
+    The service worker will first try to fetch the resource from the network, if that fails, it will return the offline resource from cache.
+
+- TODO: Add the following to service-worker.js
 ```
-if (evt.request.mode !== 'navigate') {
+self.addEventListener('fetch', (evt) => {
+  console.log('[ServiceWorker] Fetch', evt.request.url);
+  // TODO: Add fetch event handler here.
+  if (evt.request.mode !== 'navigate') {
     // Not a page navigation, bail out.
     return;
 }
@@ -361,24 +368,29 @@ evt.respondWith(
         });
     })
 );
+});
+
 ```
-Explanation of above code:
-The **fetch** handler only needs to handle page navigations, so other requests are dumped out of the handler and dealt with normally by the browser.
-But if the request.**mode** is 'navigate', use **fetch** to try to get the item from the network.
-If it fails, the **catch** handler opens the cache with **caches.open(CACHE_NAME)** and uses **cache.match('offline.html')** to get the precached offline page. The result is then passed back to the browser using **evt.respondWith()**
+Explanation:
+The **fetch handler** only needs to handle page navigations, so other requests are ignored by the handler and dealt with normally by the browser.
+But if the `request.mode` is 'navigate', use **fetch** to try to get the item from the network.
+If it fails, the **catch handler** opens the cache with `caches.open(CACHE_NAME)` and uses `cache.match('offline.html')` to get the precached offline page. The result is then passed back to the browser using `evt.respondWith()`
 
-NOTE: wrapping the **fetch** call in **evt.respondWith()** prevents the browser from applying the default fetch handling. It tells the browser that I myself want to handle the response. If you dont call **evt.respondWith()** inside a fetch handler, you will just get the default network behaviour!
+  Wrapping the **fetch** call in `evt.respondWith()` prevents the   browser from applying the default fetch handling. It tells the browser that I myself want to handle the response. If you dont call `evt.respondWith()` inside a fetch handler, you will just get the default network behaviour (do read about it online!)
 
-- Reload the app and Open the Service Workers in the Application tab of Chrome DevTools
-Go to the cache storage pane in the Application tab.
-Right click on the pane and say refresh caches. The cache file shows up. Open it and you can preview the cached data.
+- Go to the *Cache Storage* pane in the *Application* tab of Chrome DevTools
+- Right click on the pane and click *refresh caches*.
+  - The cache file shows up. Open it and preview the cached data.
 
-11. Test out the offline mode
-Go back to Service Workers page in DevTools, then click on Offline checkbox.
-This causes a warning symbol to show next to Network tab which means there is no network (offline)
-Now refresh the browser page, and the custom offline page we created shows up instead of the default chrome dinosaur page!.
+- Test out the offline mode
+  - Open *Service Workers* in DevTools, check the *Offline* checkbox.
+  - A warning symbol appears next to Network tab indicating there is no network (offline)
+  - Now refresh the browser page, and the custom offline page we created shows up instead of the default chrome dinosaur page!
 
-12. Audit the app again, Run lightout Audits to see the results:
+      *Yes, this was the offline page surprise* 🐼
+
+- Run lightout Audits on the app again:
+
 Expected results:
 ```
 SEO Audit
@@ -393,69 +405,86 @@ Progressive Web App Audit
 ✅ PASSED: Sets an address-bar theme color.
 ```
 
-13. Provide a full Offline experience:
-Key Point: Designing for offline-first can drastically improve the performance of your web app by reducing the number of network requests made by your app, instead resources can be precached and served directly from the local cache. Even with the fastest network connection, serving from the local cache will be faster!
+#### 7. Provide a full offline experience:
+*Boss Level* 😎
 
-- Pre-requisite: Understand the next section
+- Designing for offline-first can drastically improve the performance of your web app by reducing the number of network requests made by your app.
+- Instead resources can be precached and served directly from the local cache.
+- Even with the fastest network connection, serving from the local cache will be faster!
 
-**Service worker lifecycle:**
-
+- Pre-requisite: Understand the next two sections
+***
+### Section 1: Service worker lifecycle
 ![Service Worker lifecycle](./assets/serviceworker_lifecycle.png "Service Worker Lifecycle")
 
-1. event: **install**
-The first event a service worker gets is install. It's triggered as soon as the service worker executes, and is called only once per service worker.
-If you alter your service worker script, the browser considers it a different service worker, and it'll get its own install event.
+1. event: `install`:
+- The first event a service worker gets is **install**. It's triggered as soon as the service worker executes, and is called only once per service worker.
+- If you alter your service worker script, the browser considers it a different service worker, and it'll get its own install event.
 
-Note: Typically the **install** event is used to cache everything that is required for the app to run.
+        Note: Typically the **install** event is used to cache everything that is required for the app to run.
 
-2. event: **activate**
-The service worker will receive an **activate** event everytime it starts up. The main purpose of this event is to configure the service worker's behaviour, clean up any resources left behind from previous runs (eg. old caches) and get the service worker ready to handle network requests (for example the fetch event described below)
+2. event: `activate`:
+- The service worker will receive an **activate** event everytime it starts up.
+- The main purpose of this event is to configure the service worker's behaviour, clean up any resources left behind from previous runs (eg. old caches) and get the service worker ready to handle network requests (for example the fetch event described below)
+- For example, activate is called everytime you refresh the browser while the app is running.
 
-3. event: **fetch**
-This event allows the service worker to intercept any network requests and handle requests. It can go to the network to get the resource, or pull it from it's own cache, generate a custom response or other options (Check out the offline cookbook for various strategies, reference link below)
-
-- **Updating a Service Worker**:
-The browser checks to see if there is a new version of your service worker on each page load.
-If it finds a new version, that is downloaded and installed in the background, BUT it is not activated.
+3. event: `fetch`
+- This event allows the service worker to intercept any network requests and handle requests.
+- It can go to the network to get the resource, or pull it from it's own cache, generate a custom response or other options. 
+- Check out the offline cookbook for various offline strategies, (Reference to cookbook in last section.)
+***
+**2. Updating a Service Worker**
+- The browser checks to see if there is a new version of your service worker on each page load.
+- If it finds a new version, it gets downloaded and installed in the background, but does not get activated.
 It sits in the **waiting** state, **until** there are **no longer any pages open that use the old service worker**.
-As all pages using the old service worker are closed, the new service worker gets activated and takes control
+- As all pages using the old service worker are closed, the new service worker gets activated and takes control!
+***
 
-- **Choosing the right caching strategy**
-This depends on the type of resource you are trying to cache and how you might need it later.
-Note: For this Project we will split the resources to cache in *2 categories*
+###Section 2: Caching strategies
+**Choosing the right caching strategy**
+This depends on the type of resources you are trying to cache and how you might need it later.
+Note: For this Project we will split the resources to cache into *2 categories*
 1. Resources we want to pre-cache
 2. Data that we will cache at runtime
-
-- Caching Static resources
+***
+- **Caching Static resources**
 Pre caching static resources is similar to what happens when a desktop or mobile app is installed. The resources required to run the app are installed or cached on the device so that it can run later, whether there is network connection or not.
 
-For our app, we will pre cache all the static resources when the service worker is installed (So that everything required to run the app are stored on the users device)
+- For our app, we will pre cache all the static resources when the service worker is installed (So that everything required to run the app are stored on the users device)
+***
+**Cache Strategy: Cache first**
+- To ensure our app loads *lightning fast*, we will use the **cache-first** strategy (Please Refer to caching strategies in offline cookbook)
+- This strategy entails:
 
-To ensure our app loads *lightning fast*, we will use the **cache-first** strategy
-(refer to caching strategies in offline cookbook)
-Instead of going to the network to get the resources, they are pulled from the local cache. Only if it is not available in cache we will try to get it from the network.
+      Instead of going to the network to get the resources, they are pulled from the local cache. Only if it is not available in cache we will try to get it from the network.
 
 **Benefit** of this strategy:
     Pulling from the local cache ensures there is no network variability. No matter what kind of network the user is on, the key resources we need to run the app are almost immediately available
 
-**Caution:** In this sample, static resources are served using a cache-first strategy, which results in a copy of any cached content being returned without consulting the network. While a cache-first strategy is easy to implement, it can cause challenges in the future.
-
-- The **stale while revalidate** strategy is ideal for certain types of data and works well for our app. *It gets data on screen as quickly as possible, then updates that once the network has returned latest data*. Stale while revalidate means we need to kick off two asynchronous requests:
+**Caution:** In this app, static resources are served using a cache-first strategy, which results in a **copy of any cached content being returned without consulting the network**. While a cache-first strategy is easy to implement, it **can cause challenges in the future**.
+***
+**Caching Strategy: Stale while revalidate**
+- This strategy is ideal for certain types of data and works well for our app.
+- This strategy entails: 
+      Get data on screen as quickly as possible, then update those once the network has returned latest data.
+- Stale while revalidate means we need to kick off two asynchronous requests:
 1. one to the cache
 2. one to the network
 ![stale while revalidate strategy](./assets/offline_stale_while_revalidate.png "Cache Strategy: Stale while revalidate")
 
-Under normal circumstances, the cached data will be returned almost immediately, providing the app with recent (but not latest) data it can use. Then when the network request returns, the app will be updated using latest data from the network
+- Under normal circumstances, the cached data will be returned almost immediately, providing the app with recent (but not latest) data it can use. Then when the network request returns, the app will be updated using latest data from the network
 
-For our app this *stale while revalidate* strategy **provides a better experience than** the *network falling back to cache* strategy, because the user does not have to wait until network request times out to see something on screen.
-They may initially see older data, but as soon as network request returns, the app will be updated with the latest data.
+- For our app this *stale while revalidate* strategy **provides a better experience than** the *network falling back to cache* strategy, because the user does not have to wait until network request times out to see something on screen.
+- They may initially see older data, but as soon as network request returns, the app will be updated with the latest data.
+***
+**Update App Logic**
+- Since the app needs to do 2 asynchronous requests: one to cache and one to network, the app uses **caches** object available in **window** object to access the cache and retrieve the data.
 
-- **Update App Logic**
+- Note: The **caches** object *may not be available in all the browsers*, and if its not, the *network request should still work* 
 
-Since the app needs to do 2 asynchronous requests: one to cache and one to network,
-the app uses **caches** object available in **window** object to access the cache and retrieve the data. 
-Note: The **caches** object *may not be available in all the browsers*, and if its not, the *network request should still work* 
-So this is an excellent example of Progressive content
+*So this is an excellent example of Progressive content*
+
+# TODO: CONTINUE HERE!
 
 - Update the **getForecastFromCache()** to check if the **caches** object is available in the global **window** object, and if it is, request the data from cache
 
