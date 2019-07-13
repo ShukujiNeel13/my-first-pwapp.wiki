@@ -342,17 +342,22 @@ self.addEventListener('activate', (evt) => {
   The updated service worker takes control immediately because our **install** event finishes with `self.skipWaiting()`, and the **activate** event finishes with `self.clients.claim()`.
   Without those, the old service worker would continue to control the page as long as there is a tab open to the page.
 
-- Handle failed network events.
+- Handle failed network events. 
+  - Use the **fetch** event in Service Worker
+  - Caching Strategy: `Network falling back to Cache`
 
-  Now we will handle fetch events, and use a *network, falling back to cache* strategy from the offline cookbook. (Reference provided in last section of this guide.)
+  Reference: [The Offline Cookbook](https://developers.google.com/web/fundamentals/instant-and-offline/offline-cookbook/)
 
 ![network falling back to cache](./assets/offline_network_fallback_cache.png "Cache strategy: Network falling back to cache")
 
 This strategy entails:
 
-    The service worker will first try to fetch the resource from the network, if that fails, it will return the offline resource from cache.
+    The service worker will first fetch the resource(s) from the network.
+    If this fails, it will return those resource(s) from cache.
 
-- TODO: Add the following to service-worker.js
+- TODO: Add the following to service-worker.js 
+
+**Fetch event VERSION 1**
 ```
 self.addEventListener('fetch', (evt) => {
   console.log('[ServiceWorker] Fetch', evt.request.url);
@@ -360,30 +365,35 @@ self.addEventListener('fetch', (evt) => {
   if (evt.request.mode !== 'navigate') {
     // Not a page navigation, bail out.
     return;
-}
-evt.respondWith(
+  }
+  evt.respondWith(
     fetch(evt.request).catch(() => {
-        return caches.open(CACHE_NAME).then((cache) => {
-            return cache.match('offline.html');
-        });
-    })
-);
-});
-
+      return caches.open(CACHE_NAME).then((cache) => {
+        return cache.match('offline.html');
+      });
+    }));
+  });
 ```
-Explanation:
-The **fetch handler** only needs to handle page navigations, so other requests are ignored by the handler and dealt with normally by the browser.
-But if the `request.mode` is 'navigate', use **fetch** to try to get the item from the network.
-If it fails, the **catch handler** opens the cache with `caches.open(CACHE_NAME)` and uses `cache.match('offline.html')` to get the precached offline page. The result is then passed back to the browser using `evt.respondWith()`
 
-  Wrapping the **fetch** call in `evt.respondWith()` prevents the   browser from applying the default fetch handling. It tells the browser that I myself want to handle the response. If you dont call `evt.respondWith()` inside a fetch handler, you will just get the default network behaviour (do read about it online!)
+**Explanation:**
 
-- Go to the *Cache Storage* pane in the *Application* tab of Chrome DevTools
-- Right click on the pane and click *refresh caches*.
-  - The cache file shows up. Open it and preview the cached data.
+- The `fetch` handler only needs to handle page navigations
+  - So, other requests are ignored by the handler (handled normally by the browser)
+  - So, if `request.mode` is "*navigate*", use **fetch** to try to get the item from the network.
+  - If it fails, the attached `catch` handler opens the cache with `caches.open(CACHE_NAME)` and uses `cache.match('offline.html')` to get the precached offline page.
+  - The result is then passed back to the browser using `evt.respondWith()`
+
+  NOTE: Wrapping the `fetch` call in `evt.respondWith()` **prevents the browser from applying the default fetch behaviour**. 
+    - Tells the browser **I myself want to handle the response**.
+    - If you dont call `fetch` inside `evt.respondWith()`, you will just get the **default network behaviour** 
+    - Read about it online - Search: Why use evt.respondWith()
+
+- Go to the *Cache Storage* pane in the `Application` tab of Chrome DevTools
+- Right click on the pane and click `refresh caches`.
+  - The cache file shows up. **Open it and preview the cached data**.
 
 - Test out the offline mode
-  - Open *Service Workers* in DevTools, check the *Offline* checkbox.
+  - Open `Service Workers` in DevTools, check the `Offline` checkbox.
   - A warning symbol appears next to Network tab indicating there is no network (offline)
   - Now refresh the browser page, and the custom offline page we created shows up instead of the default chrome dinosaur page!
 
@@ -391,7 +401,7 @@ If it fails, the **catch handler** opens the cache with `caches.open(CACHE_NAME)
 
 - Run lightout Audits on the app again:
 
-Expected results:
+**Expected results:**
 ```
 SEO Audit
 ✅ PASSED: Document has a meta description.
@@ -418,14 +428,18 @@ Progressive Web App Audit
 ![Service Worker lifecycle](./assets/serviceworker_lifecycle.png "Service Worker Lifecycle")
 
 1. event: `install`:
-- The first event a service worker gets is **install**. It's triggered as soon as the service worker executes, and is called only once per service worker.
-- If you alter your service worker script, the browser considers it a different service worker, and it'll get its own install event.
+- The first event a service worker gets is `install`. It's triggered as soon as the service worker executes, and is **called only once per service worker**.
+- If you **alter your service worker** script, the **browser considers it a different service worker**, and it'll get its **own install event**.
 
         Note: Typically the **install** event is used to cache everything that is required for the app to run.
 
 2. event: `activate`:
-- The service worker will receive an **activate** event everytime it starts up.
-- The main purpose of this event is to configure the service worker's behaviour, clean up any resources left behind from previous runs (eg. old caches) and get the service worker ready to handle network requests (for example the fetch event described below)
+- The service worker will receive an `activate` event **everytime it starts up**.
+- This event allows you to 
+  - Configure the service worker's behaviour,
+  - Clean up any resources left behind from previous runs (eg. old caches)
+  - Get the service worker ready to handle network requests
+    (for example the fetch event described below)
 - For example, activate is called everytime you refresh the browser while the app is running.
 
 3. event: `fetch`
@@ -867,6 +881,7 @@ https://developers.google.com/web/fundamentals/primers/service-workers/registrat
 
 - The offline cookbook
 https://developers.google.com/web/fundamentals/instant-and-offline/offline-cookbook/
+
 (Section: *Network falling back to cache*)
 https://developers.google.com/web/fundamentals/instant-and-offline/offline-cookbook/#network-falling-back-to-cache
 
