@@ -84,7 +84,7 @@ Visit: [Dark Sky API](https://darksky.net/dev)
 
 
 ## Workshop Part 2: Start adding code !
-<!-- *No more play play ah ;)* -->
+
 **Hit CTRL / CMD + C to stop serving the app.**
   - Need to re-start as a new file is being added.
 
@@ -448,61 +448,79 @@ Progressive Web App Audit
 - Check out the offline cookbook for various offline strategies, (Reference to cookbook in last section.)
 ***
 **2. Updating a Service Worker**
-- The browser checks to see if there is a new version of your service worker on each page load.
-- If it finds a new version, it gets downloaded and installed in the background, but does not get activated.
-It sits in the **waiting** state, **until** there are **no longer any pages open that use the old service worker**.
-- As all pages using the old service worker are closed, the new service worker gets activated and takes control!
+- The browser **checks if there is a new version** of the `Service Worker` on each page load.
+- If there is one, it gets **downloaded and installed in the background**, but does **not get activated**.
+- It sits in the `waiting` state, **until** there are **no longer any pages open that use the old service worker**.
+
+As all pages using the old service worker are closed, the new service worker gets activated and takes control!
 ***
 
-###Section 2: Caching strategies
+### Section 2: Caching strategies
+
 **Choosing the right caching strategy**
+
 This depends on the type of resources you are trying to cache and how you might need it later.
+
 Note: For this Project we will split the resources to cache into *2 categories*
-1. Resources we want to pre-cache
-2. Data that we will cache at runtime
+1. Resources we want to `pre-cache`
+2. Data that we will `cache at runtime`
 ***
 - **Caching Static resources**
-Pre caching static resources is similar to what happens when a desktop or mobile app is installed. The resources required to run the app are installed or cached on the device so that it can run later, whether there is network connection or not.
+  - The resources required to run the app are installed or cached on the device so that it can run later, whether there is network connection or not.
+  - For our app, we will pre cache all the static resources when the service worker is installed (So that everything required to run the app are stored on the users device)
 
-- For our app, we will pre cache all the static resources when the service worker is installed (So that everything required to run the app are stored on the users device)
 ***
-**Cache Strategy: Cache first**
-- To ensure our app loads *lightning fast*, we will use the **cache-first** strategy (Please Refer to caching strategies in offline cookbook)
+### Now we will look at caching strategies
+
+**1. `Cache First` strategy**
+  - Helps our app load *lightning fast*
+  (Please Refer to caching strategies in offline cookbook)
 - This strategy entails:
 
       Instead of going to the network to get the resources, they are pulled from the local cache. Only if it is not available in cache we will try to get it from the network.
 
-**Benefit** of this strategy:
+**`Benefit`**:
+
     Pulling from the local cache ensures there is no network variability. No matter what kind of network the user is on, the key resources we need to run the app are almost immediately available
 
-**Caution:** In this app, static resources are served using a cache-first strategy, which results in a **copy of any cached content being returned without consulting the network**. While a cache-first strategy is easy to implement, it **can cause challenges in the future**.
+`**Caution:**` 
+
+- In this app, static resources are served using a cache-first strategy
+- This results in a **copy of any cached content being returned without consulting the network**. 
+- While this is easy to implement, it **can cause challenges in the future**.
+  - Read about it online or in the Offline Cookbook
 ***
-**Caching Strategy: Stale while revalidate**
+**2. `Stale while revalidate` strategy**
 - This strategy is ideal for certain types of data and works well for our app.
 - This strategy entails: 
+
       Get data on screen as quickly as possible, then update those once the network has returned latest data.
-- Stale while revalidate means we need to kick off two asynchronous requests:
+
+- This means we need to **kick off two `asynchronous requests`:**
 1. one to the cache
 2. one to the network
+
 ![stale while revalidate strategy](./assets/offline_stale_while_revalidate.png "Cache Strategy: Stale while revalidate")
 
-- Under normal circumstances, the cached data will be returned almost immediately, providing the app with recent (but not latest) data it can use. Then when the network request returns, the app will be updated using latest data from the network
+- Under normal circumstances, the cached data will be returned almost immediately, providing the app with recent (but not latest) data it can use. 
+- Then when the network request returns, the app will be updated using latest data from the network
 
-- For our app this *stale while revalidate* strategy **provides a better experience than** the *network falling back to cache* strategy, because the user does not have to wait until network request times out to see something on screen.
-- They may initially see older data, but as soon as network request returns, the app will be updated with the latest data.
+- This strategy `**provides a better experience than**` the *network falling back to cache* strategy.
+
+      The user does not have to wait till network request times out to see something on screen.
+      They may initially see older data, but as soon as network request returns, the app will be updated with the latest data.
+
 ***
 **Update App Logic**
-- Since the app needs to do 2 asynchronous requests: one to cache and one to network, the app uses **caches** object available in **window** object to access the cache and retrieve the data.
+- Note: We will now open the file **`public/scripts/app.js`**
+- The app uses **`caches`** object available in `**window**` object to access the cache and retrieve the data.
+- `Caution`: The **`caches`** object **may not be available in all the browsers**, and if it's not, the *network request should still work* 
 
-- Note: The **caches** object *may not be available in all the browsers*, and if its not, the *network request should still work* 
+*So this is an excellent example of **Progressive** content*
 
-*So this is an excellent example of Progressive content*
+- In *app.js* Update the **`getForecastFromCache()`** to check if the **`caches`** object is available in the global **window** object, and if it is, request the data from cache
 
-# TODO: CONTINUE HERE!
-
-- Update the **getForecastFromCache()** to check if the **caches** object is available in the global **window** object, and if it is, request the data from cache
-
-- Add the following code to the *public/scripts/app.js* file inside the function:
+Add the following code to the *public/scripts/app.js* file inside the function:
 getForecastFromCache()
 ```
 if (!('caches' in window)) {
@@ -521,7 +539,7 @@ return caches.match(url).then((response) => {
 });
 ```
 
-- Modify updateData() so that is makes 2 calls, to the following:
+- Modify **`updateData()`** so that is makes 2 calls, to the following:
 1. getForecastFromNetwork()
 2. getForecastFromCache()
 
@@ -530,40 +548,53 @@ getForecastFromCache(location.geo).then((forecast) => {
     renderForecast(card, forecast);
 });
 ```
+<!--
+    Therefore, our app makes 2 asynchronous requests for data:
+    one from the cache, and one via a fetch. If data found in cache it will be returned and rendered immediately, and when the fetch responds, the card will be updated with latest data directly from the weather API.
+-->
 
-Therefore, our app makes 2 asynchronous requests for data:
-one from the cache, and one via a fetch. If data found in cache it will be returned and rendered immediately, and when the fetch responds, the card will be updated with latest data directly from the weather API.
 Note: Both cache request and fetch request end with a call to update the forecast card.
 How does the app know whether it's displaying the latest data? this is handled in the following code from renderForecast()
+
 ```
 // If the data on the element is newer, skip the update.
 if (lastUpdated >= data.currently.time) {
     return;
 }
 ```
+
 Everytime a card is updated, the app stores the timestamp of the data on a hidden attribute on the card. The app just bails out if the timestamp already set on the card is newer than that of the data that was passed to the function.
 
-14. Pre cache our app resources.
+#### 8. Pre cache our app resources.
 
-- Add a constant **DATA_CACHE_NAME** in the service worker so that we can separate our applications data from the app shell. When the app shell is updated, and older caches removed, our application data will remain unaffected.
-Note: If your data format changes in future you need a way to handle that and ensure the app shell and content stay in sync.
+- Add a constant **DATA_CACHE_NAME** in the service worker so that we can separate our applications data from the app shell. 
+- When the app shell is updated and older caches removed, our application data will remain unaffected.
+
+**`Note`:** If your data format changes in future you need a way to handle that and ensure the app shell and content stay in sync.
 
 - Update the **CACHE_NAME** to next version as we will change our static resources as well
-```
+- We had manually added the list of files to cache
+  - So everytime we update a file, we must update the **CACHE_NAME**
+
+<!--
 Note: In order for our app to work offline, we need to precache all the resources it needs to run, this will also benefit the app performance.
 Instead of having to get all of the resources from the network, the app will be able to get them from local cache, eliminating issues or delays due to any network variability.
-```
+-->
 
-**What is an app shell?** - By this time you need to know this
+**What is an app shell?**
+
 (More on the link given in references below)
 ```
 An application shell (or app shell) architecture is one way to build a Progressive Web App that reliably and instantly loads on your users' screens, similar to what you see in native applications.
 
-The app "shell" is the minimal HTML, CSS and JavaScript required to power the user interface and when cached offline can ensure instant, reliably good performance to users on repeat visits. This means the application shell is not loaded from the network every time the user visits. Only the necessary content is needed from the network.
+The app "shell" is the minimal HTML, CSS and JavaScript required to power the user interface and when cached offline can ensure instant, reliably good performance to users on repeat visits.
+
+This means the application shell is not loaded from the network every time the user visits. Only the necessary content is fetched from the network.
 ```
 
-- Update the **FILES_TO_CACHE** array with the list of files
-Particularly:
+- Update the **FILES_TO_CACHE** array with the list of files to cache (given below in code snippet)
+
+- What are we adding here. Particularly:
     - '/' (the app root directory, so that the app project structure is also cached, and then you can point out to other files relative to the app root directory)
     - index.html
     - scripts/* (contains app.js and install.js)
@@ -594,38 +625,59 @@ const FILES_TO_CACHE = [
     '/images/thunderstorm.svg',
     '/images/tornado.svg',
     '/images/wind.svg',
-
 ];
 ```
-Note: '/offline.html' added previously to FILES_TO_CACHE has been removed. Why?
+**Did you notice?**
+`'/offline.html'` added previously in FILES_TO_CACHE has been removed. Why?
+Guesses?
 
-Since we are manually generating the list of files to cache, everytime we update a file, we must update the **CACHE_NAME**.
+    Our app now has all the necessary resources to work offline, and we will never need to show the offline page again!
 
-**offline.html** has been removed from the list of **FILES_TO_CACHE** because our app now has all the necessary resources to work offline, and we will never need to show the offline page again!
+**`Remember:`**
+  - Since, In this sample, we hand-rolled our own service worker.
+  - Each time we update any of the static resources, we need to re-roll the service worker and update the cache
+    - Otherwise the old content will get served.
+  - In addition, **when one file changes, the entire cache is invalidated** and needs to be re-downloaded. 
+    - That means fixing a simple single character spelling mistake will invalidate the cache and require everything to be downloaded again...
+  
+  **...Not exactly efficient.**
 
-**Caution:** In this sample, we hand-rolled our own service worker. Each time we update any of the static resources, we need to re-roll the service worker and update the cache, otherwise the old content will be served. In addition, when one file changes, the entire cache is invalidated and needs to be re-downloaded. That means fixing a simple single character spelling mistake will invalidate the cache and require everything to be downloaded again—not exactly efficient.
-**Workbox** handles this gracefully, by integrating it into your build process, only changed files will be updated, saving bandwidth for users and easier maintenance for you!
+  **Workbox** handles this gracefully, by integrating it into your build process, only changed files will be updated, saving bandwidth for users and easier maintenance for you!
+  - Workbox is not covered in this workshop.
 
-- Update **activate** event handler
-To ensure our activate event doesnt accidentally delete our data, in the activate event handler of service-worker.js, replace the the below statement with with the statement given below that!
+- Update the **`activate`** event handler
+  - To ensure our activate event doesnt accidentally delete our data
+  - In the activate event handler of **`service-worker.js`**, replace the the below statement with with the statement given below that!
 
+```
+Note: in this workshop The functions are already provided, 
+Just Uncomment appropriate section below a TODO.
+```
+
+Only need to change a single line between the activate event function 1 and function 2:
+BEFORE:
 ```
 if (key !== CACHE_NAME) {}
 ```
+AFTER:
 ```
 if (key !== CACHE_NAME && key !== DATA_CACHE_NAME) {}
 ```
 
-- Update the **fetch** event handler
+## Intercept requests to network
+**For those resources which we need to cache**
 
-Need to modify the service worker to intercept requests to the weather API and store their responses in the cache so we can easily access them later. 
-
-In the *stale while revalidate* strategy, we expect the response from network request to be the 'source of truth', If it cant get response from network request, it  is okay to fail as we already have fetched the latest data from cache.
-
-Update the fetch event handler to handle requests to the data API seperately from other requests...
+- Update the **`fetch`** event handler
+  - Need to modify the service worker to intercept requests to the weather API and store their responses in the cache so we can easily access them later. 
 
 ```
-// CODELAB: Add fetch event handler here.
+In the stale while revalidate strategy, we expect the response from network request to be the 'source of truth', If it cant get response from network request, it  is okay to fail as we already have fetched the latest data from cache.
+```
+
+- Update the fetch event handler to handle requests to the Data API seperately from other requests...
+
+```
+// TODO: Add fetch event handler here.
 if (evt.request.url.includes('/forecast/')) {
   console.log('[Service Worker] Fetch (data)', evt.request.url);
   evt.respondWith(
@@ -653,21 +705,35 @@ evt.respondWith(
     })
 );
 ```
-Explanation of the above code (changes made to fetch handler in *service-worker.js*)
+
+**Explanation of the above code** 
+  - I.e. Changes made to fetch handler in *service-worker.js*
 ```
-The code **intercepts the request and checks if it is for a weather forecast**. If it is,use fetch to **make the request**. Once the **response is returned, open the cache, clone the response, store it in the cache, and return the response to the original requestor**.
+The code intercepts the request and checks if it is for a weather forecast.
 
-We need to remove the evt.request.mode !== 'navigate' check because we **want our service worker to handle all requests** (including images, scripts, CSS files, etc), not just navigations. If we left that check in, only the HTML would be served from the service worker cache, everything else would be requested from the network.
+If it is,use fetch to make the request. 
+
+Once the response is returned, clone the response and store it in the cache, then return the response to the original requestor.
+
+We need to remove the evt.request.mode !== 'navigate' check because we **want our service worker to handle all requests** (including images, scripts, CSS files, etc), not just navigations. 
+
+If we left that check in, only the HTML would be served from the service worker cache, everything else would be requested from the network.
 ```
 
-**Try the app now:**
-Refresh the page to ensure that you've got the latest service worker installed, then save a couple of cities and press the refresh button on the app to get fresh weather data.
+## Try the app now:
 
-Then go to the Cache Storage pane on the Application panel of DevTools. Expand the section and you should see the name of your static cache and data cache listed on the left-hand side. Opening the data cache should show the data stored for each city.
-
-Then, open DevTools and switch to the Service Workers pane, and check the Offline checkbox, then try reloading the page, and then go offline and reload the page.
-
-If you're on a fast network and want to see how weather forecast data is updated on a slow connection, set the FORECAST_DELAY property in server.js to 5000. All requests to the forecast API will be delayed by 5000ms.
+- Ensure your app is running (being served)
+- Refresh the page to ensure that you've got the latest service worker installed.
+- Add a couple of cities and press the refresh button on the app to get fresh weather data.
+***
+- Then go to the Cache Storage pane on the Application panel of DevTools. 
+- Expand the section and you should see the name of your static cache and data cache listed on the left-hand side.
+- Opening the data cache should show the data stored for each city.
+- While in DevTools switch to the Service Workers pane, and check the Offline checkbox,
+- Reload the page ... What do you see
+***
+If you want to see **how weather forecast data is updated on a `slow connection`**: Set the **`FORECAST_DELAY`** property in server.js to 5000.
+  - All requests to the forecast API will be delayed by 5000ms.
 
 ![Cached App Data](./assets/cached_app_data.png "Cached App Data (Chrome Dev Tools)")
 
@@ -703,7 +769,7 @@ Key Point: For this section, enable the Bypass for network checkbox in the Servi
 
 Add *install.js* to *index.html*
 ```
-<!-- CODELAB: Add the install script here -->
+<!-- TODO: Add the install script here -->
 <script src="/scripts/install.js"></script>
 ```
 
@@ -713,7 +779,7 @@ If the add to home screen criteria are met, Chrome will fire a beforeinstallprom
 
 In public/scripts/install.js
 ```
-// CODELAB: Add event listener for beforeinstallprompt event
+// TODO: Add event listener for beforeinstallprompt event
 window.addEventListener('beforeinstallprompt', saveBeforeInstallPromptEvent);
 ```
 
@@ -783,7 +849,12 @@ function logAppInstalled(evt) {
 
 Let's see how our install step went. To be safe, use the **Clear site data** button in the Application panel (**Clear Storage** section) of DevTools to clear everything away and make sure we're starting fresh. If you previously installed the app, be sure to uninstall it, otherwise the install icon won't show up again.
 
+## Workshop Complete
+# Thank you 😃
+
+***
 - Bonus: Detecting if your app is launched from the home screen
+*Too much already? ... yup, we're not covering this :)*
 
 The **display-mode** media query makes it possible to apply styles depending on how the app was launched, or determine how it was launched with Javascript
 
